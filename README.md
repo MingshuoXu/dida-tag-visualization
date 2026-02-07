@@ -1,10 +1,10 @@
-# Dida Weekly Report (Streamlit)
+# TickTick Weekly Report (Streamlit)
 
 [English](#english) | [中文](#中文)
 
 ## English
 
-A Streamlit app that visualizes Dida (TickTick) CSV exports as a weekly report with a donut chart, small-tag detail view, and a daily stacked bar chart. Runs locally so your CSV data stays on your machine.
+A Streamlit app that visualizes TickTick CSV exports as a weekly report with a donut chart, small-tag detail view, and a daily stacked bar chart. Runs locally so your CSV data stays on your machine.
 
 ## Features
 - Weekly summary from any selected date (Sunday to Saturday).
@@ -37,11 +37,11 @@ Light theme: ![Light theme](dida-weekly-2025-12-21.png)
 Dark theme: ![Dark theme](dida-weekly-2026-02-01.png)
 
 ## Data Format
-Use the CSV export from Dida/TickTick (the app expects the default export layout). The file uploader handles UTF-8 and UTF-16 encodings.
+Use the CSV export from TickTick (the app expects the default export layout). The file uploader handles UTF-8 and UTF-16 encodings.
 
 ## Privacy & Security
 - Runs locally only; there is no server-side processing.
-- You export your own CSV from Dida/TickTick and load it yourself.
+- You export your own CSV from TickTick and load it yourself.
 - Data stays on your machine and is not uploaded anywhere.
 
 ## Notes
@@ -95,11 +95,11 @@ streamlit run dida_web.py
 深色主题：![深色主题](dida-weekly-2026-02-01.png)
 
 ### 数据格式
-使用滴答清单/ TickTick 的 CSV 导出文件（程序按默认导出格式解析）。上传器支持 UTF-8 和 UTF-16 编码。
+使用滴答清单（TickTick）的 CSV 导出文件（程序按默认导出格式解析）。上传器支持 UTF-8 和 UTF-16 编码。
 
 ### 数据安全
 - 仅在本地运行，不依赖任何远程服务。
-- CSV 由用户自行从滴答清单/ TickTick 导出并本地导入。
+- CSV 由用户自行从滴答清单（TickTick）导出并本地导入。
 - 数据只保留在你的电脑上，不会上传到任何地方。
 
 ### 备注
