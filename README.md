@@ -9,8 +9,11 @@ A Streamlit app that visualizes Dida (TickTick) CSV exports as a weekly report w
 ## Features
 - Weekly summary from any selected date (Sunday to Saturday).
 - Consistent tag color mapping across charts.
-- Dark theme optimized for contrast.
+- Light/Dark theme toggle.
 - Quick navigation: previous week, next week, and back to today.
+- Tag filters (include/exclude).
+- Summary metrics (total hours, average per day, top tags).
+- Export chart as PNG.
 
 ## Requirements
 - Python 3.9+
@@ -28,6 +31,11 @@ pip install streamlit pandas matplotlib seaborn numpy
 streamlit run dida_web.py
 ```
 
+## Screenshots
+Light theme: ![Light theme](dida-weekly-2025-12-21.png)
+
+Dark theme: ![Dark theme](dida-weekly-2026-02-01.png)
+
 ## Data Format
 Use the CSV export from Dida/TickTick (the app expects the default export layout). The file uploader handles UTF-8 and UTF-16 encodings.
 
@@ -42,6 +50,9 @@ Use the CSV export from Dida/TickTick (the app expects the default export layout
 - Prefer small, incremental commits with clear messages.
 - Run the app locally to verify changes before opening a PR.
 
+## License
+MIT
+
 ---
 
 ## 中文
@@ -51,8 +62,11 @@ Use the CSV export from Dida/TickTick (the app expects the default export layout
 ### 功能
 - 选择任意日期查看该周（周日到周六）。
 - 标签颜色在各图中保持一致。
-- 深色主题，提升对比度与可读性。
+- 支持深色/浅色主题切换。
 - 快速导航：上一周、下一周、回到今天。
+- 标签筛选（包含/排除）。
+- 汇总指标（总时长、日均时长、Top 标签）。
+- 导出图表为 PNG。
 
 ### 环境要求
 - Python 3.9+
@@ -70,6 +84,11 @@ pip install streamlit pandas matplotlib seaborn numpy
 streamlit run dida_web.py
 ```
 
+### 截图
+浅色主题：![浅色主题](dida-weekly-2025-12-21.png)
+
+深色主题：![深色主题](dida-weekly-2026-02-01.png)
+
 ### 数据格式
 使用滴答清单/ TickTick 的 CSV 导出文件（程序按默认导出格式解析）。上传器支持 UTF-8 和 UTF-16 编码。
 
@@ -83,3 +102,6 @@ streamlit run dida_web.py
 - 变更尽量保持小而清晰，并在 README 中记录 UI/行为变化。
 - 提交信息保持简洁明确，便于回溯。
 - 提交前请本地运行确认效果，再发起 PR。
+
+### 许可证
+MIT

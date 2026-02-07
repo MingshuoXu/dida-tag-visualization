@@ -7,7 +7,7 @@ import seaborn as sns
 import numpy as np
 
 # ================= 页面配置 =================
-st.set_page_config(page_title="滴答清单周报可视化", layout="wide")
+st.set_page_config(page_title="Dida Weekly Report", layout="wide")
 
 # 设置中文字体（解决Matplotlib中文乱码）
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Arial Unicode MS']
@@ -33,7 +33,7 @@ def process_data(uploaded_file):
         # 读取 CSV (Streamlit 的 uploaded_file 可以直接被 pandas 读取)
         df = pd.read_csv(
             uploaded_file, 
-            skiprows=7, 
+            skiprows=6, 
             names=column_names, 
             encoding='utf-8', # 如果报错尝试 'utf-16'
             sep=',', 
@@ -44,7 +44,7 @@ def process_data(uploaded_file):
         uploaded_file.seek(0)
         df = pd.read_csv(
             uploaded_file, 
-            skiprows=7, 
+            skiprows=6, 
             names=column_names, 
             encoding='utf-16', 
             sep=',', 
@@ -84,14 +84,14 @@ def get_weekly_data(df, target_date):
     mask = (df['Start Date'] >= start_of_week) & (df['Start Date'] <= end_of_week)
     return df[mask].copy(), start_of_week, end_of_week
 
-def visualize_stats(weekly_df, start_date, end_date):
+def visualize_stats(weekly_df, start_date, end_date, theme):
     """
     可视化核心函数 (修改版：返回 fig 对象)
     """
     if weekly_df.empty:
         return None
 
-    # --- 配置区域：颜色规则 (保持你的配置) ---
+    # --- Tag color rules ---
     work_tags = {'work', '工作'}
     research_tags = {'research'}
     rest_tags = {'rest', '休息', '休閒'}
@@ -136,13 +136,43 @@ def visualize_stats(weekly_df, start_date, end_date):
             color_map[tag] = blue_palette[blue_idx]
             blue_idx += 1
 
-    # 开始绘图
-    fig = plt.figure(figsize=(12, 6.5), facecolor='#0f1116')
+    # Theme colors
+    if theme == "Light":
+        theme_colors = {
+            "fig_bg": "#f5f5f7",
+            "panel_bg": "#ffffff",
+            "text": "#222222",
+            "text_muted": "#444444",
+            "grid": "#e0e0e0",
+            "label_light": "#ffffff",
+            "label_dark": "#111111",
+            "other_label": "#555555",
+            "connector": "#999999",
+            "small_text": "#444444",
+            "other_wedge": "#b0b5bd",
+        }
+    else:
+        theme_colors = {
+            "fig_bg": "#0f1116",
+            "panel_bg": "#161a22",
+            "text": "#e6e6e6",
+            "text_muted": "#d9d9d9",
+            "grid": "#2a2f3a",
+            "label_light": "#f0f0f0",
+            "label_dark": "#101010",
+            "other_label": "#c7c7c7",
+            "connector": "#7a7a7a",
+            "small_text": "#d0d0d0",
+            "other_wedge": "#555a63",
+        }
+
+    # Draw
+    fig = plt.figure(figsize=(12, 6.5), facecolor=theme_colors["fig_bg"])
     gs = fig.add_gridspec(2, 2, width_ratios=[1, 1.2], height_ratios=[2.7, 0.3], wspace=0.3, hspace=0.25)
     
     # --- 左上: 饼图 ---
     ax1 = fig.add_subplot(gs[0, 0])
-    ax1.set_facecolor('#161a22')
+    ax1.set_facecolor(theme_colors["panel_bg"])
     
     total_hours = total_stats.sum()
     small_pct_threshold = 0.05
@@ -181,10 +211,10 @@ def visualize_stats(weekly_df, start_date, end_date):
         labels=pie_stats.index,
         autopct=_pie_autopct,
         startangle=startangle,
-        colors=['#555a63' if tag == 'Other' else color_map.get(tag, '#B0B0B0') for tag in pie_stats.index],
+        colors=[theme_colors["other_wedge"] if tag == 'Other' else color_map.get(tag, '#B0B0B0') for tag in pie_stats.index],
         explode=explode,
         pctdistance=0.80,
-        textprops={'fontsize': 11, 'color': '#d9d9d9'},
+        textprops={'fontsize': 11, 'color': theme_colors["text_muted"]},
         wedgeprops={'width': 0.4, 'edgecolor': 'white', 'linewidth': 2}
     )
 
@@ -206,10 +236,10 @@ def visualize_stats(weekly_df, start_date, end_date):
         elif tag_key in personal_tags: color_to_set = yellow_light_color
         elif tag_key in workout_tags or tag_key in review_tags: color_to_set = workout_review_color
         
-        texts[i].set_color(color_to_set if tag != 'Other' else '#c7c7c7')
+        texts[i].set_color(color_to_set if tag != 'Other' else theme_colors["other_label"])
         texts[i].set_weight('bold')
         texts[i].set_fontsize(13 if tag != 'Other' else 11)
-        autotexts[i].set_color('#f0f0f0' if _is_dark(wedges[i].get_facecolor()) else '#101010')
+        autotexts[i].set_color(theme_colors["label_light"] if _is_dark(wedges[i].get_facecolor()) else theme_colors["label_dark"])
 
     # 调整 Other 标签位置
     if 'Other' in pie_stats.index:
@@ -222,7 +252,7 @@ def visualize_stats(weekly_df, start_date, end_date):
 
     # --- 左下: 细节图 ---
     ax1_detail = fig.add_subplot(gs[1, 0])
-    ax1_detail.set_facecolor('#161a22')
+    ax1_detail.set_facecolor(theme_colors["panel_bg"])
     pos = ax1_detail.get_position()
     ax1_detail.set_position([pos.x0 + pos.width * 0.4, pos.y0, pos.width * 0.2, pos.height])
 
@@ -235,7 +265,7 @@ def visualize_stats(weekly_df, start_date, end_date):
         # 添加文字
         for i, (tag, hours) in enumerate(small_stats_sorted.items()):
             pct = (hours / total_hours) * 100.0
-            ax1_detail.text(hours + 0.05, i, f"{hours:.1f}h/({pct:.1f}%)", va='center', fontsize=8, color='#d0d0d0')
+            ax1_detail.text(hours + 0.05, i, f"{hours:.1f}h/({pct:.1f}%)", va='center', fontsize=8, color=theme_colors["small_text"])
         
         ax1_detail.set_xlim(0, max(1.0, small_stats_sorted.max()))
         ax1_detail.set_xticks([])
@@ -246,7 +276,7 @@ def visualize_stats(weekly_df, start_date, end_date):
         ax1_detail.tick_params(axis='y', labelsize=9)
         for label in ax1_detail.get_yticklabels():
             tag = label.get_text()
-            label.set_color(color_map.get(tag, '#c0c0c0'))
+            label.set_color(color_map.get(tag, theme_colors["text_muted"]))
 
     # 连线 (ConnectionPatch)
     if 'Other' in pie_stats.index and not small_stats.empty:
@@ -258,18 +288,18 @@ def visualize_stats(weekly_df, start_date, end_date):
         x2 = r * 1.1 * np.cos(np.deg2rad(theta2)) + center[0]
         y2 = r * 1.1 * np.sin(np.deg2rad(theta2)) + center[1]
         
-        con1 = ConnectionPatch(xyA=(x1, y1), coordsA=ax1.transData, xyB=(-1, 0.98), coordsB=ax1_detail.transAxes, color='#7a7a7a', lw=1)
-        con2 = ConnectionPatch(xyA=(x2, y2), coordsA=ax1.transData, xyB=(2, 0.98), coordsB=ax1_detail.transAxes, color='#7a7a7a', lw=1)
+        con1 = ConnectionPatch(xyA=(x1, y1), coordsA=ax1.transData, xyB=(-1, 0.98), coordsB=ax1_detail.transAxes, color=theme_colors["connector"], lw=1)
+        con2 = ConnectionPatch(xyA=(x2, y2), coordsA=ax1.transData, xyB=(2, 0.98), coordsB=ax1_detail.transAxes, color=theme_colors["connector"], lw=1)
         fig.add_artist(con1)
         fig.add_artist(con2)
 
     # 中心文字
     untracked_hours = max(0, 24 * 7 - total_hours)
-    ax1.text(0, 0, f"本周总计\n{total_hours:.1f}h\n未统计 {untracked_hours:.1f}h", ha='center', va='center', fontsize=16, fontweight='bold', color='#e0e0e0')
+    ax1.text(0, 0, f"Total\n{total_hours:.1f}h\nUntracked {untracked_hours:.1f}h", ha='center', va='center', fontsize=16, fontweight='bold', color=theme_colors["text"])
 
     # --- 右侧: 堆叠图 ---
     ax2 = fig.add_subplot(gs[:, 1])
-    ax2.set_facecolor('#161a22')
+    ax2.set_facecolor(theme_colors["panel_bg"])
     
     # 填充日期
     min_day = start_date
@@ -290,16 +320,16 @@ def visualize_stats(weekly_df, start_date, end_date):
         labels = [f"{v:.1f}h" if v >= 0.5 else "" for v in container.datavalues]
         label_texts = ax2.bar_label(container, labels=labels, label_type='center', fontsize=9)
         for text_obj, patch in zip(label_texts, container.patches):
-            text_obj.set_color('#f2f2f2' if _is_dark(patch.get_facecolor()) else '#1a1a1a')
+            text_obj.set_color(theme_colors["label_light"] if _is_dark(patch.get_facecolor()) else theme_colors["label_dark"])
 
     # 美化右侧
     ax2.set_ylim(0, 24)
-    ax2.grid(axis='y', linestyle='--', alpha=0.3, color='#2a2f3a')
+    ax2.grid(axis='y', linestyle='--', alpha=0.3, color=theme_colors["grid"])
     ax2.set_xlabel("")
     ax2.spines['top'].set_visible(False)
     ax2.spines['right'].set_visible(False)
-    plt.xticks(rotation=0, fontsize=11, color='#d0d0d0')
-    ax2.tick_params(axis='y', colors='#d0d0d0')
+    plt.xticks(rotation=0, fontsize=11, color=theme_colors["text_muted"])
+    ax2.tick_params(axis='y', colors=theme_colors["text_muted"])
 
     plt.tight_layout(rect=[0, 0, 1, 0.9])
     return fig
@@ -310,10 +340,10 @@ if __name__ == "__main__":
 
     # 1. 侧边栏：文件上传
     with st.sidebar:
-        st.header("1. 数据源")
-        uploaded_file = st.file_uploader("上传 Dida-backup.csv", type=['csv'])
+        st.header("1. Data")
+        uploaded_file = st.file_uploader("Upload Dida-backup.csv", type=['csv'])
         
-        st.header("2. 日期选择")
+        st.header("2. Date")
         # 默认为今天
         default_date = datetime.now().date()
         if 'target_date' not in st.session_state:
@@ -321,26 +351,29 @@ if __name__ == "__main__":
 
         col_prev, col_today, col_next = st.columns(3)
         with col_prev:
-            if st.button("上一周"):
+            if st.button("Prev week"):
                 st.session_state.target_date = st.session_state.target_date - timedelta(days=7)
         with col_today:
-            if st.button("本周"):
+            if st.button("This week"):
                 st.session_state.target_date = default_date
         with col_next:
-            if st.button("下一周"):
+            if st.button("Next week"):
                 st.session_state.target_date = st.session_state.target_date + timedelta(days=7)
 
-        target_date = st.date_input("选择查看哪一周", st.session_state.target_date)
+        target_date = st.date_input("Select a date", st.session_state.target_date)
         st.session_state.target_date = target_date
+
+        st.header("3. Theme")
+        theme = st.selectbox("Theme", ["Dark", "Light"], index=0)
 
     if 'target_date' in st.session_state:
         idx = (st.session_state.target_date.weekday() + 1) % 7
         start_of_week = st.session_state.target_date - timedelta(days=idx)
         end_of_week = start_of_week + timedelta(days=6)
         title_range = f"{start_of_week.strftime('%Y-%m-%d')} - {end_of_week.strftime('%Y-%m-%d')}"
-        st.markdown(f"<h2 style='margin-bottom:0.2rem;'>📊 滴答清单数据周报 {title_range}</h2>", unsafe_allow_html=True)
+        st.markdown(f"<h2 style='margin-bottom:0.2rem;'>📊 Dida Weekly Report {title_range}</h2>", unsafe_allow_html=True)
     else:
-        st.markdown("<h2 style='margin-bottom:0.2rem;'>📊 滴答清单数据周报</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 style='margin-bottom:0.2rem;'>📊 Dida Weekly Report</h2>", unsafe_allow_html=True)
 
     # 2. 主界面逻辑
     if uploaded_file is not None:
@@ -349,22 +382,57 @@ if __name__ == "__main__":
         
         # 计算周数据
         df_week, start_date, end_date = get_weekly_data(df, target_date)
+
+        # Sidebar filters (require data)
+        with st.sidebar:
+            st.header("4. Tag Filters")
+            tag_options = sorted(df_week['Tags'].dropna().astype(str).unique())
+            include_tags = st.multiselect("Include tags", tag_options, default=tag_options)
+            exclude_tags = st.multiselect("Exclude tags", tag_options, default=[])
+
+        if include_tags:
+            include_set = {t.strip().lower() for t in include_tags}
+            exclude_set = {t.strip().lower() for t in exclude_tags}
+            tag_norm = df_week['Tags'].astype(str).str.strip().str.lower()
+            df_week = df_week[tag_norm.isin(include_set) & (~tag_norm.isin(exclude_set))]
         
         # 显示结果
         if not df_week.empty:
             # 生成图表
-            fig = visualize_stats(df_week, start_date, end_date)
+            fig = visualize_stats(df_week, start_date, end_date, theme)
             if fig:
                 # 在 Streamlit 中显示 Matplotlib 图表
-                st.pyplot(fig, use_container_width=True)
+                st.pyplot(fig, width='stretch')
+
+                import io
+                buf = io.BytesIO()
+                fig.savefig(buf, format="png", dpi=200, bbox_inches="tight", facecolor=fig.get_facecolor())
+                st.download_button(
+                    "Download chart (PNG)",
+                    data=buf.getvalue(),
+                    file_name=f"dida-weekly-{start_date.strftime('%Y-%m-%d')}.png",
+                    mime="image/png"
+                )
+
+                total_hours = df_week['Duration_Hours'].sum()
+                avg_per_day = total_hours / 7.0
+                top_tags = (df_week.groupby('Tags')['Duration_Hours'].sum()
+                            .sort_values(ascending=False)
+                            .head(3)
+                            .index.tolist())
+
+                col_a, col_b, col_c = st.columns(3)
+                col_a.metric("Total hours", f"{total_hours:.1f}h")
+                col_b.metric("Avg per day", f"{avg_per_day:.1f}h")
+                col_c.metric("Top tags", ", ".join(top_tags) if top_tags else "-")
             else:
-                st.warning("该周没有检测到数据。")
+                st.warning("No data found for this week.")
                 
             # 额外：显示数据表格，方便核对
-            with st.expander("查看详细数据表"):
+            with st.expander("Show data table"):
                 st.dataframe(df_week[['Title', 'Tags', 'Start Date', 'Duration_Hours']].sort_values('Start Date'))
         else:
-            st.info(f"从 {start_date.date()} 到 {end_date.date()} 这一周没有任务数据。")
+            st.info(f"No tasks between {start_date.date()} and {end_date.date()}.")
             
     else:
-        st.info("请在左侧上传你的滴答清单 CSV 备份文件。")
+        st.info("Upload your Dida/TickTick CSV backup from the sidebar.")
